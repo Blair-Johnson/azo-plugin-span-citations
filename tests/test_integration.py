@@ -479,7 +479,6 @@ def test_module_and_pipeline_sans_io_clean():
 ])
 def test_real_pipeline_builds_and_close_order(tmp_path, monkeypatch, builder_name):
     from agent_zoo import pipelines
-    from agent_zoo.features.modes import default_modes, rlm_modes
     from agent_zoo.plugins import loader as plugins_loader
 
     common = tmp_path / "plugins" / "common"
@@ -487,12 +486,10 @@ def test_real_pipeline_builds_and_close_order(tmp_path, monkeypatch, builder_nam
     (common / "span_citations.py").symlink_to(ROOT / "src" / "span_citations.py")
     monkeypatch.setattr(plugins_loader, "_BASE_DIR", common.parent)
     # Do not load unrelated locally installed entry-point plugins into this test.
-    monkeypatch.setattr(plugins_loader, "_iter_entry_points", lambda group: [])
+    monkeypatch.setattr(plugins_loader, "_iter_entry_points", lambda group, **_kwargs: [])
     session = Session()
-    modes = default_modes() if builder_name == "build_default_pipeline" else rlm_modes()
     session.pipeline = getattr(pipelines, builder_name)(
-        session, config={}, mode_defs=modes, initial_mode="execution",
-        include_llm_drivers=False,
+        session, config={}, include_llm_drivers=False,
     )
     session.ensure_initialized()
     assert_pipeline_sans_io(session.pipeline)
