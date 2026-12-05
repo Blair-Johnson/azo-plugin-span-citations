@@ -470,7 +470,8 @@ class ClipSpan(Tool):
         elif isinstance(event, IoInterrupted):
             self._handle_io_interrupted(event, state)
         elif isinstance(event, InterruptRequested):
-            self._handle_interrupt_requested(state)
+            if getattr(event, "cancel_tools", True):
+                self._handle_interrupt_requested(state)
 
     def _handle_run_tool_call(self, event: RunToolCall, state: State, emit: EmitFn) -> None:
         tc = event.tool_call
